@@ -4,339 +4,267 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Template Studio — Build Your Perfect PDF</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-  :root {
-    --bg: #F7F5F0;
-    --surface: #FFFFFF;
-    --ink: #1C1C1A;
-    --ink-soft: #6B6860;
-    --accent: #C4A882;
-    --accent-light: #EDE4D8;
-    --border: #E8E4DC;
-    --selected-bg: #1C1C1A;
-    --selected-text: #F7F5F0;
-    --radius: 14px;
-    --radius-sm: 8px;
-  }
+:root {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --ink: #1C1C1A;
+  --ink-soft: #6B6860;
+  --accent: #C4A882;
+  --accent-light: #EDE4D8;
+  --accent-lighter: #F5EFE6;
+  --border: #E8E4DC;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --radius-xs: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 60px;
+}
+header {
+  text-align: center;
+  margin-bottom: 32px;
+  padding-top: 12px;
+}
+header .eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(26px, 6vw, 38px);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.15;
+}
+header p {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  font-weight: 300;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 28px 24px 32px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.05);
+}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Progress */
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.progress-step {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 500;
+  background: var(--border);
+  color: var(--ink-soft);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+.progress-step.active { background: var(--ink); color: #fff; }
+.progress-step.done { background: var(--accent); color: #fff; }
+.progress-line {
+  flex: 1; height: 1px;
+  background: var(--border);
+  transition: background 0.3s;
+}
+.progress-line.done { background: var(--accent); }
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px 16px 48px;
-  }
+/* Steps */
+.step { display: none; animation: fadeUp 0.3s ease; }
+.step.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.step-label {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 6px;
+}
+.step h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 21px; font-weight: 400;
+  color: var(--ink); margin-bottom: 4px; line-height: 1.3;
+}
+.step .hint {
+  font-size: 13px; color: var(--ink-soft);
+  font-weight: 300; margin-bottom: 20px; line-height: 1.5;
+}
 
-  header {
-    text-align: center;
-    margin-bottom: 40px;
-    padding-top: 16px;
-  }
+/* Category groups */
+.category-group { margin-bottom: 22px; }
+.category-label {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.category-label .cat-icon { font-size: 13px; }
 
-  header .eyebrow {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 10px;
-  }
+/* Options grids */
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.options.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.options.cols-1 { grid-template-columns: 1fr; }
 
-  header h1 {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(28px, 6vw, 40px);
-    font-weight: 400;
-    color: var(--ink);
-    line-height: 1.15;
-  }
+.option {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.option:active { transform: scale(0.96); }
+.option .opt-icon { font-size: 17px; line-height: 1; margin-bottom: 2px; }
+.option .opt-name { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.3; }
+.option .opt-desc { font-size: 11px; color: var(--ink-soft); font-weight: 300; line-height: 1.4; }
+.option:hover { border-color: var(--accent); background: var(--accent-lighter); }
+.option.selected { border-color: var(--ink); background: var(--ink); }
+.option.selected .opt-name,
+.option.selected .opt-desc { color: #E8E4DC; }
+.option.selected .opt-icon { filter: grayscale(1) brightness(2.5); }
 
-  header p {
-    margin-top: 10px;
-    font-size: 15px;
-    color: var(--ink-soft);
-    font-weight: 300;
-    max-width: 320px;
-    margin-left: auto;
-    margin-right: auto;
-    line-height: 1.6;
-  }
+/* Sub-toggles */
+.sub-toggle-wrap {
+  display: none;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--accent-lighter);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  animation: fadeUp 0.25s ease;
+}
+.sub-toggle-wrap.visible { display: block; }
+.sub-toggle-label {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-soft); margin-bottom: 10px;
+}
+.toggle-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.toggle-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.toggle-opt {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 9px 10px;
+  cursor: pointer;
+  background: white;
+  transition: all 0.18s;
+  text-align: center;
+  font-size: 13px; font-weight: 500; color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.toggle-opt:hover { border-color: var(--accent); }
+.toggle-opt.selected { background: var(--ink); border-color: var(--ink); color: white; }
+.toggle-sub { font-size: 10px; font-weight: 300; color: var(--ink-soft); margin-top: 2px; }
+.toggle-opt.selected .toggle-sub { color: #ccc; }
 
-  .card {
-    background: var(--surface);
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    padding: 32px 28px;
-    width: 100%;
-    max-width: 480px;
-    box-shadow: 0 2px 20px rgba(0,0,0,0.04);
-  }
+/* Buttons */
+.btn-row { display: flex; gap: 8px; align-items: center; margin-top: 24px; }
+.btn {
+  border: none; border-radius: var(--radius-sm);
+  padding: 14px 22px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-primary { background: var(--ink); color: white; flex: 1; }
+.btn-primary:hover { background: #333; transform: translateY(-1px); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-back { background: var(--border); color: var(--ink-soft); padding: 14px 16px; }
+.btn-back:hover { background: #ddd; }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
 
-  /* Progress */
-  .progress-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 32px;
-  }
+/* Summary */
+.summary {
+  background: var(--accent-lighter);
+  border-radius: var(--radius-sm);
+  padding: 18px; margin-bottom: 24px;
+  border: 1px solid var(--border);
+}
+.summary-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  font-size: 14px;
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-row .lbl { color: var(--ink-soft); font-weight: 300; }
+.summary-row .val { font-weight: 500; color: var(--ink); }
+.generate-note {
+  font-size: 12px; color: var(--ink-soft);
+  text-align: center; margin-top: 14px; line-height: 1.5;
+}
 
-  .progress-step {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 500;
-    background: var(--border);
-    color: var(--ink-soft);
-    transition: all 0.3s ease;
-    flex-shrink: 0;
-  }
+/* Success */
+.success { text-align: center; padding: 12px 0; }
+.success .check { font-size: 44px; margin-bottom: 14px; display: block; }
+.success h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px; font-weight: 400; margin-bottom: 8px;
+}
+.success p { font-size: 14px; color: var(--ink-soft); font-weight: 300; line-height: 1.6; margin-bottom: 22px; }
+.btn-restart {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--ink-soft);
+  border-radius: var(--radius-sm);
+  padding: 12px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; cursor: pointer; transition: all 0.18s;
+}
+.btn-restart:hover { border-color: var(--ink); color: var(--ink); }
 
-  .progress-step.active {
-    background: var(--selected-bg);
-    color: var(--selected-text);
-  }
-
-  .progress-step.done {
-    background: var(--accent);
-    color: white;
-  }
-
-  .progress-line {
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-    transition: background 0.3s ease;
-  }
-
-  .progress-line.done {
-    background: var(--accent);
-  }
-
-  /* Step content */
-  .step { display: none; animation: fadeUp 0.35s ease; }
-  .step.active { display: block; }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .step-label {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 8px;
-  }
-
-  .step h2 {
-    font-family: 'DM Serif Display', serif;
-    font-size: 22px;
-    font-weight: 400;
-    color: var(--ink);
-    margin-bottom: 6px;
-    line-height: 1.3;
-  }
-
-  .step .hint {
-    font-size: 14px;
-    color: var(--ink-soft);
-    font-weight: 300;
-    margin-bottom: 24px;
-    line-height: 1.5;
-  }
-
-  /* Options grid */
-  .options {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 28px;
-  }
-
-  .options.single-col {
-    grid-template-columns: 1fr;
-  }
-
-  .option {
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 16px 14px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    background: var(--surface);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .option:active { transform: scale(0.97); }
-
-  .option .opt-icon {
-    font-size: 22px;
-    line-height: 1;
-  }
-
-  .option .opt-name {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ink);
-    line-height: 1.3;
-  }
-
-  .option .opt-desc {
-    font-size: 12px;
-    color: var(--ink-soft);
-    font-weight: 300;
-    line-height: 1.4;
-  }
-
-  .option:hover {
-    border-color: var(--accent);
-    background: var(--accent-light);
-  }
-
-  .option.selected {
-    border-color: var(--selected-bg);
-    background: var(--selected-bg);
-  }
-
-  .option.selected .opt-name,
-  .option.selected .opt-desc { color: #E8E4DC; }
-  .option.selected .opt-icon { filter: grayscale(1) brightness(2); }
-
-  /* Buttons */
-  .btn-row {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-
-  .btn {
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: 14px 24px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .btn-primary {
-    background: var(--ink);
-    color: white;
-    flex: 1;
-  }
-
-  .btn-primary:hover { background: #333; transform: translateY(-1px); }
-  .btn-primary:active { transform: scale(0.98); }
-
-  .btn-back {
-    background: var(--border);
-    color: var(--ink-soft);
-    padding: 14px 18px;
-  }
-
-  .btn-back:hover { background: #ddd; }
-
-  .btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  /* Summary / Generate step */
-  .summary {
-    background: var(--accent-light);
-    border-radius: var(--radius-sm);
-    padding: 20px;
-    margin-bottom: 28px;
-  }
-
-  .summary-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(0,0,0,0.06);
-    font-size: 14px;
-  }
-
-  .summary-row:last-child { border-bottom: none; }
-  .summary-row .label { color: var(--ink-soft); font-weight: 300; }
-  .summary-row .value { font-weight: 500; color: var(--ink); }
-
-  .generate-desc {
-    font-size: 13px;
-    color: var(--ink-soft);
-    text-align: center;
-    margin-top: 16px;
-    line-height: 1.5;
-  }
-
-  /* Success state */
-  .success {
-    text-align: center;
-    padding: 8px 0;
-  }
-
-  .success .check {
-    font-size: 48px;
-    margin-bottom: 16px;
-    display: block;
-  }
-
-  .success h2 {
-    font-family: 'DM Serif Display', serif;
-    font-size: 24px;
-    font-weight: 400;
-    margin-bottom: 8px;
-  }
-
-  .success p {
-    font-size: 14px;
-    color: var(--ink-soft);
-    font-weight: 300;
-    line-height: 1.6;
-    margin-bottom: 24px;
-  }
-
-  .btn-restart {
-    background: transparent;
-    border: 1.5px solid var(--border);
-    color: var(--ink-soft);
-    border-radius: var(--radius-sm);
-    padding: 12px 20px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .btn-restart:hover { border-color: var(--ink); color: var(--ink); }
-
-  footer {
-    margin-top: 32px;
-    font-size: 12px;
-    color: var(--ink-soft);
-    opacity: 0.6;
-    text-align: center;
-  }
+footer {
+  margin-top: 28px; font-size: 11px;
+  color: var(--ink-soft); opacity: 0.5; text-align: center;
+}
 </style>
 </head>
 <body>
@@ -349,8 +277,7 @@
 
 <div class="card">
 
-  <!-- Progress bar -->
-  <div class="progress-wrap" id="progressWrap">
+  <div class="progress-wrap">
     <div class="progress-step active" id="ps1">1</div>
     <div class="progress-line" id="pl1"></div>
     <div class="progress-step" id="ps2">2</div>
@@ -360,307 +287,705 @@
     <div class="progress-step" id="ps4">✓</div>
   </div>
 
-  <!-- Step 1: Layout -->
+  <!-- ── STEP 1 ── -->
   <div class="step active" id="step1">
     <div class="step-label">Step 1 of 3</div>
-    <h2>What kind of template?</h2>
-    <p class="hint">Choose the layout that fits how you plan your day.</p>
-    <div class="options" id="layoutOptions">
-      <div class="option" data-value="daily" onclick="selectOption('layout', 'daily', this)">
-        <span class="opt-icon">☀️</span>
-        <span class="opt-name">Daily Planner</span>
-        <span class="opt-desc">Hour-by-hour schedule for one day</span>
+    <h2>What would you like to create?</h2>
+    <p class="hint">Pick one template type to get started.</p>
+
+    <!-- Planners -->
+    <div class="category-group">
+      <div class="category-label"><span class="cat-icon">📋</span> Planners</div>
+      <div class="options cols-3">
+        <div class="option" data-cat="planner" data-value="daily" onclick="selectTemplate(this)">
+          <span class="opt-icon">☀️</span>
+          <span class="opt-name">Daily</span>
+          <span class="opt-desc">One day, hour by hour</span>
+        </div>
+        <div class="option" data-cat="planner" data-value="weekly" onclick="selectTemplate(this)">
+          <span class="opt-icon">📅</span>
+          <span class="opt-name">Weekly</span>
+          <span class="opt-desc">Full week at a glance</span>
+        </div>
+        <div class="option" data-cat="planner" data-value="monthly" onclick="selectTemplate(this)">
+          <span class="opt-icon">🗓</span>
+          <span class="opt-name">Monthly</span>
+          <span class="opt-desc">Month overview grid</span>
+        </div>
+        <div class="option" data-cat="planner" data-value="quarterly" onclick="selectTemplate(this)">
+          <span class="opt-icon">📊</span>
+          <span class="opt-name">Quarterly</span>
+          <span class="opt-desc">3-month planning view</span>
+        </div>
+        <div class="option" data-cat="planner" data-value="yearly" onclick="selectTemplate(this)">
+          <span class="opt-icon">🎯</span>
+          <span class="opt-name">Yearly</span>
+          <span class="opt-desc">Full year bird's eye</span>
+        </div>
       </div>
-      <div class="option" data-value="weekly" onclick="selectOption('layout', 'weekly', this)">
-        <span class="opt-icon">📅</span>
-        <span class="opt-name">Weekly Planner</span>
-        <span class="opt-desc">See the full week at a glance</span>
-      </div>
-      <div class="option" data-value="lined" onclick="selectOption('layout', 'lined', this)">
-        <span class="opt-icon">📝</span>
-        <span class="opt-name">Lined Notes</span>
-        <span class="opt-desc">Clean lines for writing freely</span>
-      </div>
-      <div class="option" data-value="dotgrid" onclick="selectOption('layout', 'dotgrid', this)">
-        <span class="opt-icon">⬡</span>
-        <span class="opt-name">Dot Grid</span>
-        <span class="opt-desc">Flexible dots for any style</span>
+      <div class="sub-toggle-wrap" id="datedToggle">
+        <div class="sub-toggle-label">Dated or undated?</div>
+        <div class="toggle-row">
+          <div class="toggle-opt" onclick="selectDated('dated', this)">
+            Dated
+            <div class="toggle-sub">Pre-filled dates &amp; days</div>
+          </div>
+          <div class="toggle-opt" onclick="selectDated('undated', this)">
+            Undated
+            <div class="toggle-sub">Fill in yourself</div>
+          </div>
+        </div>
       </div>
     </div>
+
+    <!-- Paper Styles -->
+    <div class="category-group">
+      <div class="category-label"><span class="cat-icon">📄</span> Paper Styles</div>
+      <div class="options cols-3">
+        <div class="option" data-cat="paper" data-value="lined" onclick="selectTemplate(this)">
+          <span class="opt-icon">📝</span>
+          <span class="opt-name">Lined</span>
+          <span class="opt-desc">Standard ruled lines</span>
+        </div>
+        <div class="option" data-cat="paper" data-value="dotted" onclick="selectTemplate(this)">
+          <span class="opt-icon">⬡</span>
+          <span class="opt-name">Dotted</span>
+          <span class="opt-desc">Flexible dot grid</span>
+        </div>
+        <div class="option" data-cat="paper" data-value="graph" onclick="selectTemplate(this)">
+          <span class="opt-icon">⊞</span>
+          <span class="opt-name">Graph</span>
+          <span class="opt-desc">Full square grid</span>
+        </div>
+        <div class="option" data-cat="paper" data-value="microdot" onclick="selectTemplate(this)">
+          <span class="opt-icon">·∙</span>
+          <span class="opt-name">Microdot</span>
+          <span class="opt-desc">Tiny, dense dots</span>
+        </div>
+        <div class="option" data-cat="paper" data-value="micrograph" onclick="selectTemplate(this)">
+          <span class="opt-icon">⊡</span>
+          <span class="opt-name">Micrograph</span>
+          <span class="opt-desc">Tiny, dense grid</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trackers -->
+    <div class="category-group">
+      <div class="category-label"><span class="cat-icon">📈</span> Trackers</div>
+      <div class="options">
+        <div class="option" data-cat="tracker" data-value="bargraph" onclick="selectTemplate(this)">
+          <span class="opt-icon">📊</span>
+          <span class="opt-name">Bar Graph</span>
+          <span class="opt-desc">Track progress over time with bars</span>
+        </div>
+        <div class="option" data-cat="tracker" data-value="linegraph" onclick="selectTemplate(this)">
+          <span class="opt-icon">📈</span>
+          <span class="opt-name">Line Graph</span>
+          <span class="opt-desc">Visualize trends and patterns</span>
+        </div>
+        <div class="option" data-cat="tracker" data-value="treemap" onclick="selectTemplate(this)">
+          <span class="opt-icon">🌳</span>
+          <span class="opt-name">Tree Map</span>
+          <span class="opt-desc">Fill in blocks as you go</span>
+        </div>
+        <div class="option" data-cat="tracker" data-value="countdown" onclick="selectTemplate(this)">
+          <span class="opt-icon">⏳</span>
+          <span class="opt-name">Countdown</span>
+          <span class="opt-desc">Count down days to a goal</span>
+        </div>
+        <div class="option" data-cat="tracker" data-value="challenge" onclick="selectTemplate(this)">
+          <span class="opt-icon">🔥</span>
+          <span class="opt-name">Day Challenge</span>
+          <span class="opt-desc">30, 66, or 100-day streaks</span>
+        </div>
+      </div>
+      <div class="sub-toggle-wrap" id="challengeToggle">
+        <div class="sub-toggle-label">How many days?</div>
+        <div class="toggle-row cols-3">
+          <div class="toggle-opt" onclick="selectChallengeDays('30', this)">30 days</div>
+          <div class="toggle-opt" onclick="selectChallengeDays('66', this)">66 days</div>
+          <div class="toggle-opt" onclick="selectChallengeDays('100', this)">100 days</div>
+        </div>
+      </div>
+    </div>
+
     <div class="btn-row">
-      <button class="btn btn-primary" id="next1" onclick="nextStep(2)" disabled>Continue →</button>
+      <button class="btn btn-primary" id="next1" onclick="goStep(2)" disabled>Continue →</button>
     </div>
   </div>
 
-  <!-- Step 2: Header -->
+  <!-- ── STEP 2 ── -->
   <div class="step" id="step2">
     <div class="step-label">Step 2 of 3</div>
-    <h2>How should the top look?</h2>
-    <p class="hint">Pick a header style for your template.</p>
-    <div class="options single-col" id="headerOptions">
-      <div class="option" data-value="minimal" onclick="selectOption('header', 'minimal', this)">
+    <h2>Header style</h2>
+    <p class="hint">How should the top of your template look?</p>
+    <div class="options cols-1">
+      <div class="option" data-value="minimal" onclick="selectSimple('header','minimal',this)">
         <span class="opt-icon">✦</span>
         <span class="opt-name">Minimal</span>
         <span class="opt-desc">A clean thin line — nothing extra</span>
       </div>
-      <div class="option" data-value="date" onclick="selectOption('header', 'date', this)">
+      <div class="option" data-value="date" onclick="selectSimple('header','date',this)">
         <span class="opt-icon">🗓</span>
         <span class="opt-name">Date-focused</span>
-        <span class="opt-desc">Prominent date and day of week</span>
+        <span class="opt-desc">Prominent date and day of week fields</span>
       </div>
-      <div class="option" data-value="none" onclick="selectOption('header', 'none', this)">
+      <div class="option" data-value="none" onclick="selectSimple('header','none',this)">
         <span class="opt-icon">◯</span>
         <span class="opt-name">No header</span>
-        <span class="opt-desc">Start with pure content space</span>
+        <span class="opt-desc">Start immediately with content space</span>
       </div>
     </div>
     <div class="btn-row">
-      <button class="btn btn-back" onclick="nextStep(1)">←</button>
-      <button class="btn btn-primary" id="next2" onclick="nextStep(3)" disabled>Continue →</button>
+      <button class="btn btn-back" onclick="goStep(1)">←</button>
+      <button class="btn btn-primary" id="next2" onclick="goStep(3)" disabled>Continue →</button>
     </div>
   </div>
 
-  <!-- Step 3: Font -->
+  <!-- ── STEP 3 ── -->
   <div class="step" id="step3">
     <div class="step-label">Step 3 of 3</div>
-    <h2>Choose a font style</h2>
-    <p class="hint">This affects all text on your PDF template.</p>
-    <div class="options" id="fontOptions">
-      <div class="option" data-value="sans" onclick="selectOption('font', 'sans', this)">
-        <span class="opt-icon" style="font-family:sans-serif; font-size:18px; font-weight:400;">Aa</span>
+    <h2>Font style</h2>
+    <p class="hint">This affects all text labels on your PDF.</p>
+    <div class="options">
+      <div class="option" data-value="sans" onclick="selectSimple('font','sans',this)">
+        <span class="opt-icon" style="font-family:sans-serif;font-size:17px;font-weight:400;">Aa</span>
         <span class="opt-name">Modern Sans</span>
-        <span class="opt-desc">Clean, contemporary, minimal</span>
+        <span class="opt-desc">Clean, minimal, contemporary</span>
       </div>
-      <div class="option" data-value="serif" onclick="selectOption('font', 'serif', this)">
-        <span class="opt-icon" style="font-family:Georgia,serif; font-size:18px;">Aa</span>
+      <div class="option" data-value="serif" onclick="selectSimple('font','serif',this)">
+        <span class="opt-icon" style="font-family:Georgia,serif;font-size:17px;">Aa</span>
         <span class="opt-name">Classic Serif</span>
-        <span class="opt-desc">Timeless, warm, editorial</span>
+        <span class="opt-desc">Warm, timeless, editorial</span>
       </div>
     </div>
     <div class="btn-row">
-      <button class="btn btn-back" onclick="nextStep(2)">←</button>
-      <button class="btn btn-primary" id="next3" onclick="nextStep(4)" disabled>Review →</button>
+      <button class="btn btn-back" onclick="goStep(2)">←</button>
+      <button class="btn btn-primary" id="next3" onclick="goStep(4)" disabled>Review →</button>
     </div>
   </div>
 
-  <!-- Step 4: Review & Generate -->
+  <!-- ── STEP 4: Review ── -->
   <div class="step" id="step4">
     <div class="step-label">Almost there</div>
     <h2>Your template is ready</h2>
-    <p class="hint">Here's what you've chosen. Tap generate to download your PDF.</p>
+    <p class="hint">Here's what you've chosen.</p>
     <div class="summary" id="summaryBox"></div>
     <div class="btn-row">
-      <button class="btn btn-back" onclick="nextStep(3)">←</button>
+      <button class="btn btn-back" onclick="goStep(3)">←</button>
       <button class="btn btn-primary" onclick="generatePDF()">⬇ Download PDF</button>
     </div>
-    <p class="generate-desc">Your PDF is 8.5 × 11 inches — perfect for tablets, e-ink devices, or printing.</p>
+    <p class="generate-note">8.5 × 11 inches · Works on iPad, e-ink devices &amp; for printing</p>
   </div>
 
-  <!-- Success -->
+  <!-- ── SUCCESS ── -->
   <div class="step" id="stepDone">
     <div class="success">
       <span class="check">✓</span>
       <h2>Your PDF is downloading</h2>
-      <p>Open it on your iPad, e-ink device, or print it out. It's saved to your downloads folder.</p>
+      <p>Open it on your device or print it out. It's saved to your downloads folder.</p>
       <button class="btn-restart" onclick="restart()">Make another template</button>
     </div>
   </div>
 
 </div>
-
 <footer>Works on all devices · Your data never leaves your device</footer>
 
 <script>
-  const choices = { layout: null, header: null, font: null };
+const state = {
+  templateCat: null,
+  templateVal: null,
+  dated: null,
+  challengeDays: null,
+  header: null,
+  font: null,
+};
 
-  const labels = {
-    layout: { daily: 'Daily Planner', weekly: 'Weekly Planner', lined: 'Lined Notes', dotgrid: 'Dot Grid' },
-    header: { minimal: 'Minimal', date: 'Date-focused', none: 'No header' },
-    font:   { sans: 'Modern Sans', serif: 'Classic Serif' }
-  };
+const templateLabels = {
+  daily:'Daily Planner', weekly:'Weekly Planner', monthly:'Monthly Planner',
+  quarterly:'Quarterly Planner', yearly:'Yearly Planner',
+  lined:'Lined Paper', dotted:'Dotted Paper', graph:'Graph Paper',
+  microdot:'Microdot Paper', micrograph:'Micrograph Paper',
+  bargraph:'Bar Graph Tracker', linegraph:'Line Graph Tracker',
+  treemap:'Tree Map Tracker', countdown:'Countdown Tracker',
+  challenge:'Day Challenge Tracker',
+};
+const headerLabels = { minimal:'Minimal', date:'Date-focused', none:'No header' };
+const fontLabels   = { sans:'Modern Sans', serif:'Classic Serif' };
 
-  function selectOption(type, value, el) {
-    choices[type] = value;
-    const container = el.closest('.options');
-    container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
-    el.classList.add('selected');
-    const nextBtns = { layout: 'next1', header: 'next2', font: 'next3' };
-    document.getElementById(nextBtns[type]).disabled = false;
+function selectTemplate(el) {
+  document.querySelectorAll('#step1 .option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.templateCat = el.dataset.cat;
+  state.templateVal = el.dataset.value;
+  state.dated = null;
+  state.challengeDays = null;
+
+  const datedWrap     = document.getElementById('datedToggle');
+  const challengeWrap = document.getElementById('challengeToggle');
+  document.querySelectorAll('#datedToggle .toggle-opt, #challengeToggle .toggle-opt')
+          .forEach(o => o.classList.remove('selected'));
+
+  if (state.templateCat === 'planner') {
+    datedWrap.classList.add('visible');
+    challengeWrap.classList.remove('visible');
+    document.getElementById('next1').disabled = true;
+  } else if (state.templateVal === 'challenge') {
+    challengeWrap.classList.add('visible');
+    datedWrap.classList.remove('visible');
+    document.getElementById('next1').disabled = true;
+  } else {
+    datedWrap.classList.remove('visible');
+    challengeWrap.classList.remove('visible');
+    document.getElementById('next1').disabled = false;
+  }
+}
+
+function selectDated(val, el) {
+  document.querySelectorAll('#datedToggle .toggle-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.dated = val;
+  document.getElementById('next1').disabled = false;
+}
+
+function selectChallengeDays(val, el) {
+  document.querySelectorAll('#challengeToggle .toggle-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.challengeDays = val;
+  document.getElementById('next1').disabled = false;
+}
+
+function selectSimple(type, value, el) {
+  state[type] = value;
+  el.closest('.options').querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  const map = { header:'next2', font:'next3' };
+  document.getElementById(map[type]).disabled = false;
+}
+
+function goStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(n === 5 ? 'stepDone' : 'step' + n).classList.add('active');
+  updateProgress(n);
+  if (n === 4) buildSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(n) {
+  for (let i = 1; i <= 4; i++) {
+    const ps = document.getElementById('ps' + i);
+    if (!ps) continue;
+    ps.classList.remove('active','done');
+    if (i < n) ps.classList.add('done');
+    else if (i === n) ps.classList.add('active');
+  }
+  for (let i = 1; i <= 3; i++) {
+    const pl = document.getElementById('pl' + i);
+    if (!pl) continue;
+    pl.classList.toggle('done', i < n);
+  }
+}
+
+function buildSummary() {
+  let templateDesc = templateLabels[state.templateVal] || state.templateVal;
+  if (state.templateCat === 'planner' && state.dated) templateDesc += ` (${state.dated})`;
+  if (state.templateVal === 'challenge' && state.challengeDays) templateDesc += ` — ${state.challengeDays} days`;
+  const rows = [
+    ['Template', templateDesc],
+    ['Header', headerLabels[state.header]],
+    ['Font style', fontLabels[state.font]],
+    ['Page size', '8.5 × 11 inches'],
+  ];
+  document.getElementById('summaryBox').innerHTML = rows.map(([l,v]) =>
+    `<div class="summary-row"><span class="lbl">${l}</span><span class="val">${v}</span></div>`
+  ).join('');
+}
+
+// ── PDF Generation ────────────────────────────────────────────────────────────
+function generatePDF() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    alert('PDF library is still loading — please wait a moment and try again.');
+    return;
+  }
+  try {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'in', format:'letter' });
+  const W = 8.5, H = 11, M = 0.6;
+  const ff = state.font === 'serif' ? 'times' : 'helvetica';
+
+  const inkDark  = [28, 28, 26];
+  const inkMid   = [196, 168, 130];
+  const inkLight = [220, 215, 205];
+  const inkFaint = [240, 236, 228];
+
+  doc.setFillColor(252, 251, 249);
+  doc.rect(0, 0, W, H, 'F');
+
+  let top = M;
+  if (state.header === 'date') {
+    doc.setFont(ff,'normal'); doc.setFontSize(8.5); doc.setTextColor(...inkMid);
+    doc.text('DAY', M, top + 0.22);
+    doc.text('DATE', M + 1.2, top + 0.22);
+    doc.setDrawColor(...inkLight); doc.setLineWidth(0.01);
+    doc.line(M + 0.32, top + 0.23, M + 1.1, top + 0.23);
+    doc.line(M + 1.52, top + 0.23, M + 3.0, top + 0.23);
+    doc.setDrawColor(...inkMid); doc.setLineWidth(0.018);
+    doc.line(M, top + 0.45, W - M, top + 0.45);
+    top += 0.7;
+  } else if (state.header === 'minimal') {
+    doc.setDrawColor(...inkMid); doc.setLineWidth(0.018);
+    doc.line(M, top + 0.18, W - M, top + 0.18);
+    top += 0.42;
+  } else {
+    top += 0.15;
   }
 
-  function nextStep(n) {
-    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-    const stepId = n <= 4 ? 'step' + n : 'stepDone';
-    document.getElementById(stepId).classList.add('active');
-    updateProgress(n);
-    if (n === 4) buildSummary();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  const contentH = H - top - M;
+  const v = state.templateVal;
 
-  function updateProgress(n) {
-    for (let i = 1; i <= 4; i++) {
-      const ps = document.getElementById('ps' + i);
-      if (!ps) continue;
-      ps.classList.remove('active', 'done');
-      if (i < n) ps.classList.add('done');
-      else if (i === n) ps.classList.add('active');
+  if      (v === 'daily')      drawDaily(doc, ff, M, top, contentH, W, H, inkMid, inkLight, inkFaint);
+  else if (v === 'weekly')     drawWeekly(doc, ff, M, top, contentH, W, H, inkMid, inkLight);
+  else if (v === 'monthly')    drawMonthly(doc, ff, M, top, contentH, W, H, inkMid, inkLight, inkFaint);
+  else if (v === 'quarterly')  drawQuarterly(doc, ff, M, top, contentH, W, H, inkMid, inkLight, inkFaint);
+  else if (v === 'yearly')     drawYearly(doc, ff, M, top, contentH, W, H, inkMid, inkLight, inkFaint);
+  else if (v === 'lined')      drawLined(doc, M, top, contentH, W, inkLight, 0.32);
+  else if (v === 'dotted')     drawDots(doc, M, top, contentH, W, inkLight, 0.25, 0.018);
+  else if (v === 'graph')      drawGrid(doc, M, top, contentH, W, inkLight, 0.25);
+  else if (v === 'microdot')   drawDots(doc, M, top, contentH, W, inkLight, 0.15, 0.012);
+  else if (v === 'micrograph') drawGrid(doc, M, top, contentH, W, inkLight, 0.15);
+  else if (v === 'bargraph')   drawBarGraph(doc, ff, M, top, contentH, W, H, inkMid, inkLight, inkFaint);
+  else if (v === 'linegraph')  drawLineGraph(doc, ff, M, top, contentH, W, H, inkMid, inkLight, inkFaint);
+  else if (v === 'treemap')    drawTreeMap(doc, ff, M, top, contentH, W, H, inkMid, inkLight, inkFaint);
+  else if (v === 'countdown')  drawCountdown(doc, ff, M, top, contentH, W, H, inkMid, inkLight, inkFaint);
+  else if (v === 'challenge')  drawChallenge(doc, ff, M, top, contentH, W, H, inkMid, inkLight, parseInt(state.challengeDays)||30);
+
+  doc.setFont(ff,'normal'); doc.setFontSize(7); doc.setTextColor(...inkMid);
+  doc.text('Template Studio', W/2, H - 0.22, { align:'center' });
+
+  const fname = (templateLabels[v]||v).toLowerCase().replace(/\s+/g,'-');
+  doc.save(`${fname}.pdf`);
+  goStep(5);
+  } catch(err) {
+    alert('Something went wrong generating your PDF: ' + err.message);
+    console.error(err);
+  }
+}
+
+// ── Builders ──────────────────────────────────────────────────────────────────
+
+function drawDaily(doc, ff, M, top, cH, W, H, inkMid, inkLight, inkFaint) {
+  const hours = ['5 AM','6 AM','7 AM','8 AM','9 AM','10 AM','11 AM','12 PM',
+                 '1 PM','2 PM','3 PM','4 PM','5 PM','6 PM','7 PM','8 PM','9 PM','10 PM'];
+  const rH = cH / hours.length;
+  hours.forEach((h, i) => {
+    const y = top + i * rH;
+    doc.setFont(ff,'normal'); doc.setFontSize(7.5); doc.setTextColor(...inkMid);
+    doc.text(h, M + 0.02, y + rH * 0.55);
+    doc.setDrawColor(...inkLight); doc.setLineWidth(0.008);
+    doc.line(M + 0.6, y + rH * 0.6, W - M, y + rH * 0.6);
+    if (i < hours.length - 1) {
+      doc.setDrawColor(...inkFaint); doc.setLineWidth(0.004);
+      doc.line(M + 0.6, y + rH, W - M, y + rH);
     }
-    for (let i = 1; i <= 3; i++) {
-      const pl = document.getElementById('pl' + i);
-      if (!pl) continue;
-      pl.classList.toggle('done', i < n);
+  });
+}
+
+function drawWeekly(doc, ff, M, top, cH, W, H, inkMid, inkLight) {
+  const days = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+  const colW = (W - M*2) / days.length;
+  days.forEach((d, i) => {
+    const x = M + i * colW;
+    if (i > 0) { doc.setDrawColor(...inkLight); doc.setLineWidth(0.008); doc.line(x, top, x, H - M); }
+    doc.setFont(ff,'bold'); doc.setFontSize(7); doc.setTextColor(...inkMid);
+    doc.text(d, x + colW/2, top + 0.2, { align:'center' });
+    if (state.dated === 'dated') {
+      doc.setFont(ff,'normal'); doc.setFontSize(7); doc.setTextColor(...inkLight);
+      doc.text('___', x + colW/2, top + 0.34, { align:'center' });
     }
-  }
-
-  function buildSummary() {
-    const box = document.getElementById('summaryBox');
-    const rows = [
-      ['Template type', labels.layout[choices.layout]],
-      ['Header style', labels.header[choices.header]],
-      ['Font style', labels.font[choices.font]],
-      ['Page size', '8.5 × 11 inches']
-    ];
-    box.innerHTML = rows.map(([l, v]) => `
-      <div class="summary-row">
-        <span class="label">${l}</span>
-        <span class="value">${v}</span>
-      </div>`).join('');
-  }
-
-  function generatePDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: 'in', format: 'letter' });
-
-    const W = 8.5, H = 11;
-    const margin = 0.6;
-    const useSerif = choices.font === 'serif';
-    const fontFace = useSerif ? 'times' : 'helvetica';
-
-    // Background
-    doc.setFillColor(252, 251, 249);
-    doc.rect(0, 0, W, H, 'F');
-
-    let contentTop = margin;
-
-    // Header
-    if (choices.header === 'date') {
-      doc.setFont(fontFace, 'bold');
-      doc.setFontSize(22);
-      doc.setTextColor(28, 28, 26);
-      doc.text('___________________________', margin, contentTop + 0.05);
-      doc.setFont(fontFace, 'normal');
-      doc.setFontSize(10);
-      doc.setTextColor(120, 115, 108);
-      doc.text('DAY / DATE', margin, contentTop + 0.35);
-      doc.setDrawColor(196, 168, 130);
-      doc.setLineWidth(0.015);
-      doc.line(margin, contentTop + 0.5, W - margin, contentTop + 0.5);
-      contentTop += 0.75;
-    } else if (choices.header === 'minimal') {
-      doc.setDrawColor(196, 168, 130);
-      doc.setLineWidth(0.02);
-      doc.line(margin, contentTop + 0.2, W - margin, contentTop + 0.2);
-      contentTop += 0.5;
-    } else {
-      contentTop += 0.2;
+    doc.setDrawColor(...inkMid); doc.setLineWidth(0.012);
+    doc.line(x + 0.05, top + 0.42, x + colW - 0.05, top + 0.42);
+    const lines = 18, lh = (cH - 0.5) / lines;
+    for (let l = 0; l < lines; l++) {
+      doc.setDrawColor(...inkLight); doc.setLineWidth(0.006);
+      doc.line(x + 0.06, top + 0.52 + l*lh, x + colW - 0.06, top + 0.52 + l*lh);
     }
+  });
+}
 
-    // Content area
-    const contentH = H - contentTop - margin;
-    const inkLight = [220, 215, 205];
-    const inkMid = [196, 168, 130];
-
-    if (choices.layout === 'daily') {
-      const hours = ['6 AM','7 AM','8 AM','9 AM','10 AM','11 AM','12 PM',
-                     '1 PM','2 PM','3 PM','4 PM','5 PM','6 PM','7 PM','8 PM','9 PM'];
-      const rowH = contentH / hours.length;
-      hours.forEach((h, i) => {
-        const y = contentTop + i * rowH;
-        doc.setFont(fontFace, 'normal');
-        doc.setFontSize(8);
-        doc.setTextColor(...inkMid);
-        doc.text(h, margin, y + rowH * 0.55);
-        doc.setDrawColor(...inkLight);
-        doc.setLineWidth(0.008);
-        doc.line(margin + 0.55, y + rowH * 0.6, W - margin, y + rowH * 0.6);
-        if (i < hours.length - 1) {
-          doc.setDrawColor(235, 230, 222);
-          doc.setLineWidth(0.004);
-          doc.line(margin + 0.55, y + rowH, W - margin, y + rowH);
+function drawMonthly(doc, ff, M, top, cH, W, H, inkMid, inkLight, inkFaint) {
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const rows = 6;
+  const cellW = (W - M*2) / 7;
+  const cellH = (cH - 0.3) / rows;
+  days.forEach((d, i) => {
+    doc.setFont(ff,'bold'); doc.setFontSize(7); doc.setTextColor(...inkMid);
+    doc.text(d, M + i*cellW + cellW/2, top + 0.2, { align:'center' });
+  });
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < 7; c++) {
+      const x = M + c*cellW, y = top + 0.3 + r*cellH;
+      doc.setDrawColor(...inkLight); doc.setLineWidth(0.007);
+      doc.rect(x, y, cellW, cellH);
+      if (state.dated === 'dated') {
+        const dn = r*7+c+1;
+        if (dn <= 31) {
+          doc.setFont(ff,'normal'); doc.setFontSize(7); doc.setTextColor(...inkMid);
+          doc.text(String(dn), x + 0.07, y + 0.18);
         }
-      });
-
-    } else if (choices.layout === 'weekly') {
-      const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-      const colW = (W - margin * 2) / days.length;
-      days.forEach((d, i) => {
-        const x = margin + i * colW;
-        doc.setFont(fontFace, 'bold');
-        doc.setFontSize(7);
-        doc.setTextColor(...inkMid);
-        doc.text(d, x + colW / 2, contentTop + 0.18, { align: 'center' });
-        doc.setDrawColor(...inkMid);
-        doc.setLineWidth(0.012);
-        doc.line(x + colW / 2 - 0.15, contentTop + 0.25, x + colW / 2 + 0.15, contentTop + 0.25);
-        // Lines in each day column
-        const lineCount = 14;
-        const lineSpacing = (contentH - 0.4) / lineCount;
-        for (let l = 0; l < lineCount; l++) {
-          const ly = contentTop + 0.4 + l * lineSpacing;
-          doc.setDrawColor(...inkLight);
-          doc.setLineWidth(0.006);
-          doc.line(x + 0.05, ly, x + colW - 0.05, ly);
-        }
-        // Vertical divider
-        if (i > 0) {
-          doc.setDrawColor(...inkLight);
-          doc.setLineWidth(0.008);
-          doc.line(x, contentTop, x, H - margin);
-        }
-      });
-
-    } else if (choices.layout === 'lined') {
-      const lineSpacing = 0.32;
-      const lineCount = Math.floor(contentH / lineSpacing);
-      for (let i = 0; i < lineCount; i++) {
-        const y = contentTop + i * lineSpacing + lineSpacing;
-        doc.setDrawColor(...inkLight);
-        doc.setLineWidth(0.008);
-        doc.line(margin, y, W - margin, y);
       }
+    }
+  }
+}
 
-    } else if (choices.layout === 'dotgrid') {
-      const spacingX = 0.25, spacingY = 0.25;
-      const cols = Math.floor((W - margin * 2) / spacingX);
-      const rows = Math.floor(contentH / spacingY);
-      doc.setFillColor(...inkLight);
-      for (let r = 0; r <= rows; r++) {
-        for (let c = 0; c <= cols; c++) {
-          const x = margin + c * spacingX;
-          const y = contentTop + r * spacingY;
-          doc.circle(x, y, 0.018, 'F');
+function drawQuarterly(doc, ff, M, top, cH, W, H, inkMid, inkLight, inkFaint) {
+  const mNames = ['Month 1','Month 2','Month 3'];
+  const colW = (W - M*2) / 3;
+  const miniDays = ['S','M','T','W','T','F','S'];
+  const cellSize = (colW - 0.14) / 7;
+  const weekRows = 5;
+  const weekH = (cH - 0.55) / weekRows;
+
+  mNames.forEach((m, mi) => {
+    const bx = M + mi * colW;
+    doc.setFont(ff,'bold'); doc.setFontSize(9); doc.setTextColor(...inkMid);
+    doc.text(state.dated === 'dated' ? ['January','April','July'][mi] : m,
+             bx + colW/2, top + 0.2, { align:'center' });
+    doc.setDrawColor(...inkMid); doc.setLineWidth(0.01);
+    doc.line(bx + 0.05, top + 0.3, bx + colW - 0.05, top + 0.3);
+
+    miniDays.forEach((d, di) => {
+      doc.setFont(ff,'bold'); doc.setFontSize(5.5); doc.setTextColor(...inkLight);
+      doc.text(d, bx + 0.07 + di*cellSize + cellSize/2, top + 0.46, { align:'center' });
+    });
+
+    for (let wr = 0; wr < weekRows; wr++) {
+      for (let wd = 0; wd < 7; wd++) {
+        const cx = bx + 0.07 + wd*cellSize, cy = top + 0.5 + wr*weekH;
+        doc.setDrawColor(...inkFaint); doc.setLineWidth(0.005);
+        doc.rect(cx, cy, cellSize, weekH);
+        if (state.dated === 'dated') {
+          const dn = wr*7+wd+1;
+          if (dn <= 31) {
+            doc.setFont(ff,'normal'); doc.setFontSize(5); doc.setTextColor(...inkMid);
+            doc.text(String(dn), cx + cellSize/2, cy + weekH*0.65, { align:'center' });
+          }
         }
       }
     }
+    if (mi < 2) {
+      doc.setDrawColor(...inkLight); doc.setLineWidth(0.008);
+      doc.line(bx + colW, top, bx + colW, H - M);
+    }
+  });
+}
 
-    // Footer
-    doc.setFont(fontFace, 'normal');
-    doc.setFontSize(7);
-    doc.setTextColor(196, 168, 130);
-    doc.text('Template Studio', W / 2, H - 0.25, { align: 'center' });
+function drawYearly(doc, ff, M, top, cH, W, H, inkMid, inkLight, inkFaint) {
+  const mNames = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+  const cols = 4, rows = 3;
+  const cellW = (W - M*2) / cols;
+  const cellH = cH / rows;
+  mNames.forEach((m, i) => {
+    const col = i%cols, row = Math.floor(i/cols);
+    const x = M + col*cellW, y = top + row*cellH;
+    doc.setFont(ff,'bold'); doc.setFontSize(7.5); doc.setTextColor(...inkMid);
+    doc.text(m, x + cellW/2, y + 0.18, { align:'center' });
+    doc.setDrawColor(...inkLight); doc.setLineWidth(0.007);
+    doc.rect(x + 0.04, y + 0.02, cellW - 0.08, cellH - 0.06);
+    const miniDays = ['S','M','T','W','T','F','S'];
+    const cs = (cellW - 0.18) / 7;
+    miniDays.forEach((d, di) => {
+      doc.setFont(ff,'normal'); doc.setFontSize(5); doc.setTextColor(...inkLight);
+      doc.text(d, x + 0.09 + di*cs + cs/2, y + 0.3, { align:'center' });
+    });
+    for (let wr = 0; wr < 5; wr++) {
+      for (let wd = 0; wd < 7; wd++) {
+        const wH = (cellH - 0.42) / 5;
+        const cx = x + 0.09 + wd*cs, cy = y + 0.34 + wr*wH;
+        doc.setDrawColor(...inkFaint); doc.setLineWidth(0.004);
+        doc.rect(cx, cy, cs, wH);
+        if (state.dated === 'dated') {
+          const dn = wr*7+wd+1;
+          if (dn <= 31) {
+            doc.setFont(ff,'normal'); doc.setFontSize(4.5); doc.setTextColor(...inkFaint);
+            doc.text(String(dn), cx+cs/2, cy+wH*0.7, { align:'center' });
+          }
+        }
+      }
+    }
+  });
+}
 
-    doc.save('my-template.pdf');
-    nextStep(5);
+function drawLined(doc, M, top, cH, W, inkLight, spacing) {
+  const n = Math.floor(cH / spacing);
+  for (let i = 1; i <= n; i++) {
+    doc.setDrawColor(...inkLight); doc.setLineWidth(0.008);
+    doc.line(M, top + i*spacing, W-M, top + i*spacing);
   }
+}
 
-  function restart() {
-    choices.layout = null; choices.header = null; choices.font = null;
-    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
-    ['next1','next2','next3'].forEach(id => document.getElementById(id).disabled = true);
-    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-    document.getElementById('step1').classList.add('active');
-    updateProgress(1);
+function drawDots(doc, M, top, cH, W, inkLight, spacing, r) {
+  const cols = Math.floor((W-M*2) / spacing);
+  const rows = Math.floor(cH / spacing);
+  doc.setFillColor(...inkLight);
+  for (let ri = 0; ri <= rows; ri++)
+    for (let ci = 0; ci <= cols; ci++)
+      doc.circle(M + ci*spacing, top + ri*spacing, r, 'F');
+}
+
+function drawGrid(doc, M, top, cH, W, inkLight, spacing) {
+  const cols = Math.floor((W-M*2) / spacing);
+  const rows = Math.floor(cH / spacing);
+  doc.setDrawColor(...inkLight); doc.setLineWidth(0.005);
+  for (let c = 0; c <= cols; c++) doc.line(M+c*spacing, top, M+c*spacing, top+rows*spacing);
+  for (let r = 0; r <= rows; r++) doc.line(M, top+r*spacing, M+cols*spacing, top+r*spacing);
+}
+
+function drawBarGraph(doc, ff, M, top, cH, W, H, inkMid, inkLight, inkFaint) {
+  const cols = 12, rows = 10;
+  const axisX = M + 0.38;
+  const gridW = W - axisX - M;
+  const gridH = cH - 0.5;
+  const barW  = gridW / cols;
+  const rowH  = gridH / rows;
+  const gy    = top + 0.3;
+
+  doc.setFont(ff,'normal'); doc.setFontSize(8); doc.setTextColor(...inkMid);
+  doc.text('Title: _______________________________', M, top + 0.18);
+
+  for (let r = 0; r <= rows; r++) {
+    const y = gy + r*rowH;
+    doc.setFont(ff,'normal'); doc.setFontSize(6.5); doc.setTextColor(...inkMid);
+    doc.text(String((rows-r)*10), M, y + 0.04);
+    doc.setDrawColor(r === rows ? inkMid : inkFaint); doc.setLineWidth(r === rows ? 0.01 : 0.005);
+    doc.line(axisX, y, axisX + gridW, y);
   }
+  for (let c = 0; c <= cols; c++) {
+    const x = axisX + c*barW;
+    doc.setDrawColor(c === 0 ? inkMid : inkLight); doc.setLineWidth(c === 0 ? 0.01 : 0.007);
+    doc.line(x, gy, x, gy + gridH);
+    if (c < cols) {
+      doc.setFont(ff,'normal'); doc.setFontSize(6); doc.setTextColor(...inkMid);
+      doc.text(String(c+1), x + barW/2, gy + gridH + 0.18, { align:'center' });
+    }
+  }
+}
+
+function drawLineGraph(doc, ff, M, top, cH, W, H, inkMid, inkLight, inkFaint) {
+  const cols = 20, rows = 8;
+  const axisX = M + 0.38;
+  const gridW = W - axisX - M;
+  const gridH = cH - 0.5;
+  const colW  = gridW / cols;
+  const rowH  = gridH / rows;
+  const gy    = top + 0.3;
+
+  doc.setFont(ff,'normal'); doc.setFontSize(8); doc.setTextColor(...inkMid);
+  doc.text('Title: _______________________________', M, top + 0.18);
+
+  for (let r = 0; r <= rows; r++) {
+    const y = gy + r*rowH;
+    doc.setFont(ff,'normal'); doc.setFontSize(6.5); doc.setTextColor(...inkMid);
+    doc.text(String((rows-r)*10), M, y + 0.04);
+    doc.setDrawColor(r === rows ? inkMid : inkFaint); doc.setLineWidth(r === rows ? 0.012 : 0.005);
+    doc.line(axisX, y, axisX + gridW, y);
+  }
+  for (let c = 0; c <= cols; c++) {
+    const x = axisX + c*colW;
+    doc.setDrawColor(c === 0 ? inkMid : inkLight); doc.setLineWidth(c === 0 ? 0.012 : 0.005);
+    doc.line(x, gy, x, gy + gridH);
+    if (c < cols) {
+      doc.setFont(ff,'normal'); doc.setFontSize(6); doc.setTextColor(...inkMid);
+      doc.text(String(c+1), x + colW/2, gy + gridH + 0.18, { align:'center' });
+    }
+  }
+  // Dot markers on intersections for easy plotting
+  doc.setFillColor(...inkFaint);
+  for (let r = 0; r <= rows; r++)
+    for (let c = 0; c <= cols; c++)
+      doc.circle(axisX + c*colW, gy + r*rowH, 0.016, 'F');
+}
+
+function drawTreeMap(doc, ff, M, top, cH, W, H, inkMid, inkLight, inkFaint) {
+  const cols = 20, rows = 15;
+  const cellW = (W - M*2) / cols;
+  const cellH = cH / rows;
+
+  doc.setFont(ff,'normal'); doc.setFontSize(8); doc.setTextColor(...inkMid);
+  doc.text('Goal: _________________________________', M, top - 0.08);
+  doc.text(`${cols*rows} blocks total`, W-M, top - 0.08, { align:'right' });
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      doc.setDrawColor(...inkLight); doc.setLineWidth(0.007);
+      doc.rect(M + c*cellW, top + r*cellH, cellW, cellH);
+    }
+  }
+}
+
+function drawCountdown(doc, ff, M, top, cH, W, H, inkMid, inkLight, inkFaint) {
+  const total = 100, cols = 10, rows = 10;
+  const cellW = (W - M*2) / cols;
+  const gridH = cH * 0.7;
+  const cellH = gridH / rows;
+  const gridTop = top + cH * 0.3;
+
+  doc.setFont(ff,'normal'); doc.setFontSize(9); doc.setTextColor(...inkMid);
+  doc.text('Counting down to:', M, top + 0.2);
+  doc.setDrawColor(...inkLight); doc.setLineWidth(0.01);
+  doc.line(M + 1.65, top + 0.22, W - M, top + 0.22);
+  doc.setFontSize(8); doc.text('Target date:', M, top + 0.44);
+  doc.line(M + 0.9, top + 0.46, M + 2.2, top + 0.46);
+
+  doc.setFont(ff,'bold'); doc.setFontSize(52); doc.setTextColor(...inkLight);
+  doc.text('100', W - M, top + 0.52, { align:'right' });
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const num = r*cols + c + 1;
+      const x = M + c*cellW, y = gridTop + r*cellH;
+      doc.setDrawColor(...inkLight); doc.setLineWidth(0.008);
+      doc.rect(x, y, cellW, cellH);
+      doc.setFont(ff,'normal'); doc.setFontSize(7); doc.setTextColor(...inkLight);
+      doc.text(String(num), x + cellW/2, y + cellH*0.65, { align:'center' });
+    }
+  }
+}
+
+function drawChallenge(doc, ff, M, top, cH, W, H, inkMid, inkLight, total) {
+  const cols = total <= 30 ? 6 : total <= 66 ? 11 : 10;
+  const rows = Math.ceil(total / cols);
+  const cellW = (W - M*2) / cols;
+  const cellH = Math.min((cH - 0.65) / rows, cellW * 1.05);
+  const gridH = rows * cellH;
+  const gridTop = top + (cH - gridH) / 2 + 0.3;
+
+  doc.setFont(ff,'bold'); doc.setFontSize(14); doc.setTextColor(...inkMid);
+  doc.text(`${total}-Day Challenge`, W/2, top + 0.24, { align:'center' });
+  doc.setFont(ff,'normal'); doc.setFontSize(8.5); doc.setTextColor(...inkLight);
+  doc.text('Goal: ______________________________________', W/2, top + 0.46, { align:'center' });
+
+  for (let i = 0; i < total; i++) {
+    const c = i%cols, r = Math.floor(i/cols);
+    const x = M + c*cellW, y = gridTop + r*cellH;
+    doc.setDrawColor(...inkLight); doc.setLineWidth(0.008);
+    doc.roundedRect(x + 0.03, y + 0.03, cellW - 0.06, cellH - 0.06, 0.04, 0.04);
+    doc.setFont(ff,'normal'); doc.setFontSize(7); doc.setTextColor(...inkLight);
+    doc.text(String(i+1), x + cellW/2, y + cellH*0.62, { align:'center' });
+  }
+}
+
+// ── Restart ───────────────────────────────────────────────────────────────────
+function restart() {
+  Object.keys(state).forEach(k => state[k] = null);
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('.toggle-opt').forEach(o => o.classList.remove('selected'));
+  document.getElementById('datedToggle').classList.remove('visible');
+  document.getElementById('challengeToggle').classList.remove('visible');
+  ['next1','next2','next3'].forEach(id => document.getElementById(id).disabled = true);
+  goStep(1);
+}
 </script>
 </body>
 </html>
