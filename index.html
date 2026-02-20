@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Template Studio — Build Your Perfect PDF</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --ink: #1C1C1A;
+    --ink-soft: #6B6860;
+    --accent: #C4A882;
+    --accent-light: #EDE4D8;
+    --border: #E8E4DC;
+    --selected-bg: #1C1C1A;
+    --selected-text: #F7F5F0;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-top: 16px;
+  }
+
+  header .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 6vw, 40px);
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+
+  header p {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+  }
+
+  /* Progress */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .progress-step {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--border);
+    color: var(--ink-soft);
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .progress-step.active {
+    background: var(--selected-bg);
+    color: var(--selected-text);
+  }
+
+  .progress-step.done {
+    background: var(--accent);
+    color: white;
+  }
+
+  .progress-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    transition: background 0.3s ease;
+  }
+
+  .progress-line.done {
+    background: var(--accent);
+  }
+
+  /* Step content */
+  .step { display: none; animation: fadeUp 0.35s ease; }
+  .step.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .step h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .step .hint {
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  /* Options grid */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .options.single-col {
+    grid-template-columns: 1fr;
+  }
+
+  .option {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .option:active { transform: scale(0.97); }
+
+  .option .opt-icon {
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .option .opt-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .option .opt-desc {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    line-height: 1.4;
+  }
+
+  .option:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .option.selected {
+    border-color: var(--selected-bg);
+    background: var(--selected-bg);
+  }
+
+  .option.selected .opt-name,
+  .option.selected .opt-desc { color: #E8E4DC; }
+  .option.selected .opt-icon { filter: grayscale(1) brightness(2); }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: white;
+    flex: 1;
+  }
+
+  .btn-primary:hover { background: #333; transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-back {
+    background: var(--border);
+    color: var(--ink-soft);
+    padding: 14px 18px;
+  }
+
+  .btn-back:hover { background: #ddd; }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Summary / Generate step */
+  .summary {
+    background: var(--accent-light);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    margin-bottom: 28px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 14px;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .label { color: var(--ink-soft); font-weight: 300; }
+  .summary-row .value { font-weight: 500; color: var(--ink); }
+
+  .generate-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-align: center;
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+
+  /* Success state */
+  .success {
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .success .check {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .success h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+
+  .success p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .btn-restart {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--ink-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-restart:hover { border-color: var(--ink); color: var(--ink); }
+
+  footer {
+    margin-top: 32px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    opacity: 0.6;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Template Studio</div>
+  <h1>Build your<br><em>perfect template</em></h1>
+  <p>A few quick choices and your custom PDF is ready to download.</p>
+</header>
+
+<div class="card">
+
+  <!-- Progress bar -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-step active" id="ps1">1</div>
+    <div class="progress-line" id="pl1"></div>
+    <div class="progress-step" id="ps2">2</div>
+    <div class="progress-line" id="pl2"></div>
+    <div class="progress-step" id="ps3">3</div>
+    <div class="progress-line" id="pl3"></div>
+    <div class="progress-step" id="ps4">✓</div>
+  </div>
+
+  <!-- Step 1: Layout -->
+  <div class="step active" id="step1">
+    <div class="step-label">Step 1 of 3</div>
+    <h2>What kind of template?</h2>
+    <p class="hint">Choose the layout that fits how you plan your day.</p>
+    <div class="options" id="layoutOptions">
+      <div class="option" data-value="daily" onclick="selectOption('layout', 'daily', this)">
+        <span class="opt-icon">☀️</span>
+        <span class="opt-name">Daily Planner</span>
+        <span class="opt-desc">Hour-by-hour schedule for one day</span>
+      </div>
+      <div class="option" data-value="weekly" onclick="selectOption('layout', 'weekly', this)">
+        <span class="opt-icon">📅</span>
+        <span class="opt-name">Weekly Planner</span>
+        <span class="opt-desc">See the full week at a glance</span>
+      </div>
+      <div class="option" data-value="lined" onclick="selectOption('layout', 'lined', this)">
+        <span class="opt-icon">📝</span>
+        <span class="opt-name">Lined Notes</span>
+        <span class="opt-desc">Clean lines for writing freely</span>
+      </div>
+      <div class="option" data-value="dotgrid" onclick="selectOption('layout', 'dotgrid', this)">
+        <span class="opt-icon">⬡</span>
+        <span class="opt-name">Dot Grid</span>
+        <span class="opt-desc">Flexible dots for any style</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="next1" onclick="nextStep(2)" disabled>Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Header -->
+  <div class="step" id="step2">
+    <div class="step-label">Step 2 of 3</div>
+    <h2>How should the top look?</h2>
+    <p class="hint">Pick a header style for your template.</p>
+    <div class="options single-col" id="headerOptions">
+      <div class="option" data-value="minimal" onclick="selectOption('header', 'minimal', this)">
+        <span class="opt-icon">✦</span>
+        <span class="opt-name">Minimal</span>
+        <span class="opt-desc">A clean thin line — nothing extra</span>
+      </div>
+      <div class="option" data-value="date" onclick="selectOption('header', 'date', this)">
+        <span class="opt-icon">🗓</span>
+        <span class="opt-name">Date-focused</span>
+        <span class="opt-desc">Prominent date and day of week</span>
+      </div>
+      <div class="option" data-value="none" onclick="selectOption('header', 'none', this)">
+        <span class="opt-icon">◯</span>
+        <span class="opt-name">No header</span>
+        <span class="opt-desc">Start with pure content space</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="nextStep(1)">←</button>
+      <button class="btn btn-primary" id="next2" onclick="nextStep(3)" disabled>Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Font -->
+  <div class="step" id="step3">
+    <div class="step-label">Step 3 of 3</div>
+    <h2>Choose a font style</h2>
+    <p class="hint">This affects all text on your PDF template.</p>
+    <div class="options" id="fontOptions">
+      <div class="option" data-value="sans" onclick="selectOption('font', 'sans', this)">
+        <span class="opt-icon" style="font-family:sans-serif; font-size:18px; font-weight:400;">Aa</span>
+        <span class="opt-name">Modern Sans</span>
+        <span class="opt-desc">Clean, contemporary, minimal</span>
+      </div>
+      <div class="option" data-value="serif" onclick="selectOption('font', 'serif', this)">
+        <span class="opt-icon" style="font-family:Georgia,serif; font-size:18px;">Aa</span>
+        <span class="opt-name">Classic Serif</span>
+        <span class="opt-desc">Timeless, warm, editorial</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="nextStep(2)">←</button>
+      <button class="btn btn-primary" id="next3" onclick="nextStep(4)" disabled>Review →</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Review & Generate -->
+  <div class="step" id="step4">
+    <div class="step-label">Almost there</div>
+    <h2>Your template is ready</h2>
+    <p class="hint">Here's what you've chosen. Tap generate to download your PDF.</p>
+    <div class="summary" id="summaryBox"></div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="nextStep(3)">←</button>
+      <button class="btn btn-primary" onclick="generatePDF()">⬇ Download PDF</button>
+    </div>
+    <p class="generate-desc">Your PDF is 8.5 × 11 inches — perfect for tablets, e-ink devices, or printing.</p>
+  </div>
+
+  <!-- Success -->
+  <div class="step" id="stepDone">
+    <div class="success">
+      <span class="check">✓</span>
+      <h2>Your PDF is downloading</h2>
+      <p>Open it on your iPad, e-ink device, or print it out. It's saved to your downloads folder.</p>
+      <button class="btn-restart" onclick="restart()">Make another template</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>Works on all devices · Your data never leaves your device</footer>
+
+<script>
+  const choices = { layout: null, header: null, font: null };
+
+  const labels = {
+    layout: { daily: 'Daily Planner', weekly: 'Weekly Planner', lined: 'Lined Notes', dotgrid: 'Dot Grid' },
+    header: { minimal: 'Minimal', date: 'Date-focused', none: 'No header' },
+    font:   { sans: 'Modern Sans', serif: 'Classic Serif' }
+  };
+
+  function selectOption(type, value, el) {
+    choices[type] = value;
+    const container = el.closest('.options');
+    container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    const nextBtns = { layout: 'next1', header: 'next2', font: 'next3' };
+    document.getElementById(nextBtns[type]).disabled = false;
+  }
+
+  function nextStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    const stepId = n <= 4 ? 'step' + n : 'stepDone';
+    document.getElementById(stepId).classList.add('active');
+    updateProgress(n);
+    if (n === 4) buildSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgress(n) {
+    for (let i = 1; i <= 4; i++) {
+      const ps = document.getElementById('ps' + i);
+      if (!ps) continue;
+      ps.classList.remove('active', 'done');
+      if (i < n) ps.classList.add('done');
+      else if (i === n) ps.classList.add('active');
+    }
+    for (let i = 1; i <= 3; i++) {
+      const pl = document.getElementById('pl' + i);
+      if (!pl) continue;
+      pl.classList.toggle('done', i < n);
+    }
+  }
+
+  function buildSummary() {
+    const box = document.getElementById('summaryBox');
+    const rows = [
+      ['Template type', labels.layout[choices.layout]],
+      ['Header style', labels.header[choices.header]],
+      ['Font style', labels.font[choices.font]],
+      ['Page size', '8.5 × 11 inches']
+    ];
+    box.innerHTML = rows.map(([l, v]) => `
+      <div class="summary-row">
+        <span class="label">${l}</span>
+        <span class="value">${v}</span>
+      </div>`).join('');
+  }
+
+  function generatePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'in', format: 'letter' });
+
+    const W = 8.5, H = 11;
+    const margin = 0.6;
+    const useSerif = choices.font === 'serif';
+    const fontFace = useSerif ? 'times' : 'helvetica';
+
+    // Background
+    doc.setFillColor(252, 251, 249);
+    doc.rect(0, 0, W, H, 'F');
+
+    let contentTop = margin;
+
+    // Header
+    if (choices.header === 'date') {
+      doc.setFont(fontFace, 'bold');
+      doc.setFontSize(22);
+      doc.setTextColor(28, 28, 26);
+      doc.text('___________________________', margin, contentTop + 0.05);
+      doc.setFont(fontFace, 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(120, 115, 108);
+      doc.text('DAY / DATE', margin, contentTop + 0.35);
+      doc.setDrawColor(196, 168, 130);
+      doc.setLineWidth(0.015);
+      doc.line(margin, contentTop + 0.5, W - margin, contentTop + 0.5);
+      contentTop += 0.75;
+    } else if (choices.header === 'minimal') {
+      doc.setDrawColor(196, 168, 130);
+      doc.setLineWidth(0.02);
+      doc.line(margin, contentTop + 0.2, W - margin, contentTop + 0.2);
+      contentTop += 0.5;
+    } else {
+      contentTop += 0.2;
+    }
+
+    // Content area
+    const contentH = H - contentTop - margin;
+    const inkLight = [220, 215, 205];
+    const inkMid = [196, 168, 130];
+
+    if (choices.layout === 'daily') {
+      const hours = ['6 AM','7 AM','8 AM','9 AM','10 AM','11 AM','12 PM',
+                     '1 PM','2 PM','3 PM','4 PM','5 PM','6 PM','7 PM','8 PM','9 PM'];
+      const rowH = contentH / hours.length;
+      hours.forEach((h, i) => {
+        const y = contentTop + i * rowH;
+        doc.setFont(fontFace, 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(...inkMid);
+        doc.text(h, margin, y + rowH * 0.55);
+        doc.setDrawColor(...inkLight);
+        doc.setLineWidth(0.008);
+        doc.line(margin + 0.55, y + rowH * 0.6, W - margin, y + rowH * 0.6);
+        if (i < hours.length - 1) {
+          doc.setDrawColor(235, 230, 222);
+          doc.setLineWidth(0.004);
+          doc.line(margin + 0.55, y + rowH, W - margin, y + rowH);
+        }
+      });
+
+    } else if (choices.layout === 'weekly') {
+      const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const colW = (W - margin * 2) / days.length;
+      days.forEach((d, i) => {
+        const x = margin + i * colW;
+        doc.setFont(fontFace, 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(...inkMid);
+        doc.text(d, x + colW / 2, contentTop + 0.18, { align: 'center' });
+        doc.setDrawColor(...inkMid);
+        doc.setLineWidth(0.012);
+        doc.line(x + colW / 2 - 0.15, contentTop + 0.25, x + colW / 2 + 0.15, contentTop + 0.25);
+        // Lines in each day column
+        const lineCount = 14;
+        const lineSpacing = (contentH - 0.4) / lineCount;
+        for (let l = 0; l < lineCount; l++) {
+          const ly = contentTop + 0.4 + l * lineSpacing;
+          doc.setDrawColor(...inkLight);
+          doc.setLineWidth(0.006);
+          doc.line(x + 0.05, ly, x + colW - 0.05, ly);
+        }
+        // Vertical divider
+        if (i > 0) {
+          doc.setDrawColor(...inkLight);
+          doc.setLineWidth(0.008);
+          doc.line(x, contentTop, x, H - margin);
+        }
+      });
+
+    } else if (choices.layout === 'lined') {
+      const lineSpacing = 0.32;
+      const lineCount = Math.floor(contentH / lineSpacing);
+      for (let i = 0; i < lineCount; i++) {
+        const y = contentTop + i * lineSpacing + lineSpacing;
+        doc.setDrawColor(...inkLight);
+        doc.setLineWidth(0.008);
+        doc.line(margin, y, W - margin, y);
+      }
+
+    } else if (choices.layout === 'dotgrid') {
+      const spacingX = 0.25, spacingY = 0.25;
+      const cols = Math.floor((W - margin * 2) / spacingX);
+      const rows = Math.floor(contentH / spacingY);
+      doc.setFillColor(...inkLight);
+      for (let r = 0; r <= rows; r++) {
+        for (let c = 0; c <= cols; c++) {
+          const x = margin + c * spacingX;
+          const y = contentTop + r * spacingY;
+          doc.circle(x, y, 0.018, 'F');
+        }
+      }
+    }
+
+    // Footer
+    doc.setFont(fontFace, 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(196, 168, 130);
+    doc.text('Template Studio', W / 2, H - 0.25, { align: 'center' });
+
+    doc.save('my-template.pdf');
+    nextStep(5);
+  }
+
+  function restart() {
+    choices.layout = null; choices.header = null; choices.font = null;
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    ['next1','next2','next3'].forEach(id => document.getElementById(id).disabled = true);
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step1').classList.add('active');
+    updateProgress(1);
+  }
+</script>
+</body>
+</html>
