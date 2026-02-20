@@ -82,18 +82,18 @@
   .progress-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-bottom: 32px;
   }
 
   .progress-step {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
     background: var(--border);
     color: var(--ink-soft);
@@ -357,12 +357,14 @@
     <div class="progress-line" id="pl2"></div>
     <div class="progress-step" id="ps3">3</div>
     <div class="progress-line" id="pl3"></div>
-    <div class="progress-step" id="ps4">✓</div>
+    <div class="progress-step" id="ps4">4</div>
+    <div class="progress-line" id="pl4"></div>
+    <div class="progress-step" id="ps5">✓</div>
   </div>
 
   <!-- Step 1: Layout -->
   <div class="step active" id="step1">
-    <div class="step-label">Step 1 of 3</div>
+    <div class="step-label">Step 1 of 4</div>
     <h2>What kind of template?</h2>
     <p class="hint">Choose the layout that fits how you plan your day.</p>
     <div class="options" id="layoutOptions">
@@ -376,6 +378,16 @@
         <span class="opt-name">Weekly Planner</span>
         <span class="opt-desc">See the full week at a glance</span>
       </div>
+      <div class="option" data-value="monthly" onclick="selectOption('layout', 'monthly', this)">
+        <span class="opt-icon">📆</span>
+        <span class="opt-name">Monthly Calendar</span>
+        <span class="opt-desc">Full month overview grid</span>
+      </div>
+      <div class="option" data-value="habit" onclick="selectOption('layout', 'habit', this)">
+        <span class="opt-icon">✅</span>
+        <span class="opt-name">Habit Tracker</span>
+        <span class="opt-desc">Track habits across the week</span>
+      </div>
       <div class="option" data-value="lined" onclick="selectOption('layout', 'lined', this)">
         <span class="opt-icon">📝</span>
         <span class="opt-name">Lined Notes</span>
@@ -386,6 +398,16 @@
         <span class="opt-name">Dot Grid</span>
         <span class="opt-desc">Flexible dots for any style</span>
       </div>
+      <div class="option" data-value="cornell" onclick="selectOption('layout', 'cornell', this)">
+        <span class="opt-icon">📐</span>
+        <span class="opt-name">Cornell Notes</span>
+        <span class="opt-desc">Structured notes with key points</span>
+      </div>
+      <div class="option" data-value="todo" onclick="selectOption('layout', 'todo', this)">
+        <span class="opt-icon">☑️</span>
+        <span class="opt-name">To-Do List</span>
+        <span class="opt-desc">Checkboxes and lines for tasks</span>
+      </div>
     </div>
     <div class="btn-row">
       <button class="btn btn-primary" id="next1" onclick="nextStep(2)" disabled>Continue →</button>
@@ -394,7 +416,7 @@
 
   <!-- Step 2: Header -->
   <div class="step" id="step2">
-    <div class="step-label">Step 2 of 3</div>
+    <div class="step-label">Step 2 of 4</div>
     <h2>How should the top look?</h2>
     <p class="hint">Pick a header style for your template.</p>
     <div class="options single-col" id="headerOptions">
@@ -407,6 +429,11 @@
         <span class="opt-icon">🗓</span>
         <span class="opt-name">Date-focused</span>
         <span class="opt-desc">Prominent date and day of week</span>
+      </div>
+      <div class="option" data-value="bold" onclick="selectOption('header', 'bold', this)">
+        <span class="opt-icon">🖊</span>
+        <span class="opt-name">Bold Title</span>
+        <span class="opt-desc">Large title area with a strong rule and date field</span>
       </div>
       <div class="option" data-value="none" onclick="selectOption('header', 'none', this)">
         <span class="opt-icon">◯</span>
@@ -422,10 +449,10 @@
 
   <!-- Step 3: Font -->
   <div class="step" id="step3">
-    <div class="step-label">Step 3 of 3</div>
+    <div class="step-label">Step 3 of 4</div>
     <h2>Choose a font style</h2>
     <p class="hint">This affects all text on your PDF template.</p>
-    <div class="options" id="fontOptions">
+    <div class="options single-col" id="fontOptions">
       <div class="option" data-value="sans" onclick="selectOption('font', 'sans', this)">
         <span class="opt-icon" style="font-family:sans-serif; font-size:18px; font-weight:400;">Aa</span>
         <span class="opt-name">Modern Sans</span>
@@ -436,24 +463,57 @@
         <span class="opt-name">Classic Serif</span>
         <span class="opt-desc">Timeless, warm, editorial</span>
       </div>
+      <div class="option" data-value="mono" onclick="selectOption('font', 'mono', this)">
+        <span class="opt-icon" style="font-family:monospace; font-size:16px;">Aa</span>
+        <span class="opt-name">Monospace</span>
+        <span class="opt-desc">Technical, precise, code-friendly</span>
+      </div>
     </div>
     <div class="btn-row">
       <button class="btn btn-back" onclick="nextStep(2)">←</button>
-      <button class="btn btn-primary" id="next3" onclick="nextStep(4)" disabled>Review →</button>
+      <button class="btn btn-primary" id="next3" onclick="nextStep(4)" disabled>Continue →</button>
     </div>
   </div>
 
-  <!-- Step 4: Review & Generate -->
+  <!-- Step 4: Page Size -->
   <div class="step" id="step4">
+    <div class="step-label">Step 4 of 4</div>
+    <h2>Pick a page size</h2>
+    <p class="hint">Choose the format that matches your device or printer.</p>
+    <div class="options single-col" id="sizeOptions">
+      <div class="option" data-value="letter" onclick="selectOption('size', 'letter', this)">
+        <span class="opt-icon">📄</span>
+        <span class="opt-name">US Letter — 8.5 × 11"</span>
+        <span class="opt-desc">Standard for US printers, iPads, and tablets</span>
+      </div>
+      <div class="option" data-value="a4" onclick="selectOption('size', 'a4', this)">
+        <span class="opt-icon">📋</span>
+        <span class="opt-name">A4 — 210 × 297 mm</span>
+        <span class="opt-desc">International standard, most printers worldwide</span>
+      </div>
+      <div class="option" data-value="a5" onclick="selectOption('size', 'a5', this)">
+        <span class="opt-icon">📒</span>
+        <span class="opt-name">A5 Pocket — 148 × 210 mm</span>
+        <span class="opt-desc">Half-size, great for notebooks and e-ink readers</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="nextStep(3)">←</button>
+      <button class="btn btn-primary" id="next4" onclick="nextStep(5)" disabled>Review →</button>
+    </div>
+  </div>
+
+  <!-- Step 5: Review & Generate -->
+  <div class="step" id="step5">
     <div class="step-label">Almost there</div>
     <h2>Your template is ready</h2>
     <p class="hint">Here's what you've chosen. Tap generate to download your PDF.</p>
     <div class="summary" id="summaryBox"></div>
     <div class="btn-row">
-      <button class="btn btn-back" onclick="nextStep(3)">←</button>
+      <button class="btn btn-back" onclick="nextStep(4)">←</button>
       <button class="btn btn-primary" onclick="generatePDF()">⬇ Download PDF</button>
     </div>
-    <p class="generate-desc">Your PDF is 8.5 × 11 inches — perfect for tablets, e-ink devices, or printing.</p>
+    <p class="generate-desc">Generated entirely in your browser — nothing is uploaded.</p>
   </div>
 
   <!-- Success -->
@@ -471,12 +531,22 @@
 <footer>Works on all devices · Your data never leaves your device</footer>
 
 <script>
-  const choices = { layout: null, header: null, font: null };
+  const choices = { layout: null, header: null, font: null, size: null };
 
   const labels = {
-    layout: { daily: 'Daily Planner', weekly: 'Weekly Planner', lined: 'Lined Notes', dotgrid: 'Dot Grid' },
-    header: { minimal: 'Minimal', date: 'Date-focused', none: 'No header' },
-    font:   { sans: 'Modern Sans', serif: 'Classic Serif' }
+    layout: {
+      daily:   'Daily Planner',
+      weekly:  'Weekly Planner',
+      monthly: 'Monthly Calendar',
+      habit:   'Habit Tracker',
+      lined:   'Lined Notes',
+      dotgrid: 'Dot Grid',
+      cornell: 'Cornell Notes',
+      todo:    'To-Do List'
+    },
+    header: { minimal: 'Minimal', date: 'Date-focused', bold: 'Bold Title', none: 'No header' },
+    font:   { sans: 'Modern Sans', serif: 'Classic Serif', mono: 'Monospace' },
+    size:   { letter: 'US Letter (8.5×11")', a4: 'A4 (210×297mm)', a5: 'A5 Pocket (148×210mm)' }
   };
 
   function selectOption(type, value, el) {
@@ -484,28 +554,28 @@
     const container = el.closest('.options');
     container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
     el.classList.add('selected');
-    const nextBtns = { layout: 'next1', header: 'next2', font: 'next3' };
+    const nextBtns = { layout: 'next1', header: 'next2', font: 'next3', size: 'next4' };
     document.getElementById(nextBtns[type]).disabled = false;
   }
 
   function nextStep(n) {
     document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-    const stepId = n <= 4 ? 'step' + n : 'stepDone';
+    const stepId = n <= 5 ? 'step' + n : 'stepDone';
     document.getElementById(stepId).classList.add('active');
     updateProgress(n);
-    if (n === 4) buildSummary();
+    if (n === 5) buildSummary();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function updateProgress(n) {
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 5; i++) {
       const ps = document.getElementById('ps' + i);
       if (!ps) continue;
       ps.classList.remove('active', 'done');
       if (i < n) ps.classList.add('done');
       else if (i === n) ps.classList.add('active');
     }
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= 4; i++) {
       const pl = document.getElementById('pl' + i);
       if (!pl) continue;
       pl.classList.toggle('done', i < n);
@@ -516,9 +586,9 @@
     const box = document.getElementById('summaryBox');
     const rows = [
       ['Template type', labels.layout[choices.layout]],
-      ['Header style', labels.header[choices.header]],
-      ['Font style', labels.font[choices.font]],
-      ['Page size', '8.5 × 11 inches']
+      ['Header style',  labels.header[choices.header]],
+      ['Font style',    labels.font[choices.font]],
+      ['Page size',     labels.size[choices.size]]
     ];
     box.innerHTML = rows.map(([l, v]) => `
       <div class="summary-row">
@@ -529,46 +599,67 @@
 
   function generatePDF() {
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: 'in', format: 'letter' });
 
-    const W = 8.5, H = 11;
-    const margin = 0.6;
-    const useSerif = choices.font === 'serif';
-    const fontFace = useSerif ? 'times' : 'helvetica';
+    // Page dimensions
+    let format, W, H;
+    if (choices.size === 'a4') {
+      format = 'a4'; W = 8.27; H = 11.69;
+    } else if (choices.size === 'a5') {
+      format = 'a5'; W = 5.83; H = 8.27;
+    } else {
+      format = 'letter'; W = 8.5; H = 11;
+    }
+
+    const doc = new jsPDF({ unit: 'in', format });
+    const margin = W * 0.07;
+    const fontFace = choices.font === 'serif' ? 'times' : (choices.font === 'mono' ? 'courier' : 'helvetica');
 
     // Background
     doc.setFillColor(252, 251, 249);
     doc.rect(0, 0, W, H, 'F');
 
+    const inkMid   = [196, 168, 130];
+    const inkLight = [220, 215, 205];
     let contentTop = margin;
 
-    // Header
+    // ── Header ──
     if (choices.header === 'date') {
-      doc.setFont(fontFace, 'bold');
-      doc.setFontSize(22);
-      doc.setTextColor(28, 28, 26);
-      doc.text('___________________________', margin, contentTop + 0.05);
       doc.setFont(fontFace, 'normal');
-      doc.setFontSize(10);
-      doc.setTextColor(120, 115, 108);
-      doc.text('DAY / DATE', margin, contentTop + 0.35);
-      doc.setDrawColor(196, 168, 130);
+      doc.setFontSize(9);
+      doc.setTextColor(...inkMid);
+      doc.text('DAY / DATE', margin, contentTop + 0.18);
+      doc.setFont(fontFace, 'bold');
+      doc.setFontSize(20);
+      doc.setTextColor(28, 28, 26);
+      doc.text('______________________________', margin, contentTop + 0.48);
+      doc.setDrawColor(...inkMid);
       doc.setLineWidth(0.015);
-      doc.line(margin, contentTop + 0.5, W - margin, contentTop + 0.5);
-      contentTop += 0.75;
+      doc.line(margin, contentTop + 0.62, W - margin, contentTop + 0.62);
+      contentTop += 0.88;
+
     } else if (choices.header === 'minimal') {
-      doc.setDrawColor(196, 168, 130);
+      doc.setDrawColor(...inkMid);
       doc.setLineWidth(0.02);
       doc.line(margin, contentTop + 0.2, W - margin, contentTop + 0.2);
       contentTop += 0.5;
+
+    } else if (choices.header === 'bold') {
+      doc.setFont(fontFace, 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(...inkMid);
+      doc.text('TITLE', margin, contentTop + 0.15);
+      doc.text('DATE', W - margin, contentTop + 0.15, { align: 'right' });
+      doc.setDrawColor(28, 28, 26);
+      doc.setLineWidth(0.028);
+      doc.line(margin, contentTop + 0.62, W - margin, contentTop + 0.62);
+      contentTop += 0.9;
+
     } else {
-      contentTop += 0.2;
+      contentTop += 0.15;
     }
 
-    // Content area
+    // ── Content area ──
     const contentH = H - contentTop - margin;
-    const inkLight = [220, 215, 205];
-    const inkMid = [196, 168, 130];
 
     if (choices.layout === 'daily') {
       const hours = ['6 AM','7 AM','8 AM','9 AM','10 AM','11 AM','12 PM',
@@ -602,7 +693,6 @@
         doc.setDrawColor(...inkMid);
         doc.setLineWidth(0.012);
         doc.line(x + colW / 2 - 0.15, contentTop + 0.25, x + colW / 2 + 0.15, contentTop + 0.25);
-        // Lines in each day column
         const lineCount = 14;
         const lineSpacing = (contentH - 0.4) / lineCount;
         for (let l = 0; l < lineCount; l++) {
@@ -611,13 +701,78 @@
           doc.setLineWidth(0.006);
           doc.line(x + 0.05, ly, x + colW - 0.05, ly);
         }
-        // Vertical divider
         if (i > 0) {
           doc.setDrawColor(...inkLight);
           doc.setLineWidth(0.008);
           doc.line(x, contentTop, x, H - margin);
         }
       });
+
+    } else if (choices.layout === 'monthly') {
+      const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const colW = (W - margin * 2) / 7;
+      const headerRowH = 0.28;
+      const cellH = (contentH - headerRowH) / 5;
+      // Day name headers
+      dayNames.forEach((d, i) => {
+        doc.setFont(fontFace, 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(...inkMid);
+        doc.text(d, margin + i * colW + colW / 2, contentTop + 0.18, { align: 'center' });
+      });
+      doc.setDrawColor(...inkMid);
+      doc.setLineWidth(0.01);
+      doc.line(margin, contentTop + headerRowH, W - margin, contentTop + headerRowH);
+      // Calendar cells
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 7; col++) {
+          const x = margin + col * colW;
+          const y = contentTop + headerRowH + row * cellH;
+          doc.setDrawColor(...inkLight);
+          doc.setLineWidth(0.007);
+          doc.rect(x, y, colW, cellH, 'S');
+          const dayNum = row * 7 + col + 1;
+          if (dayNum <= 31) {
+            doc.setFont(fontFace, 'normal');
+            doc.setFontSize(7);
+            doc.setTextColor(...inkMid);
+            doc.text(String(dayNum), x + 0.07, y + 0.17);
+          }
+        }
+      }
+
+    } else if (choices.layout === 'habit') {
+      const dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const habitCount = 12;
+      const labelColW = (W - margin * 2) * 0.38;
+      const daysAreaW = (W - margin * 2) - labelColW;
+      const circleSpacing = daysAreaW / dayNames.length;
+      const rowH = contentH / (habitCount + 1.5);
+      const circleR = Math.min(rowH * 0.28, 0.13);
+      // Day headers
+      dayNames.forEach((d, i) => {
+        const cx = margin + labelColW + i * circleSpacing + circleSpacing / 2;
+        doc.setFont(fontFace, 'bold');
+        doc.setFontSize(6.5);
+        doc.setTextColor(...inkMid);
+        doc.text(d, cx, contentTop + rowH * 0.5, { align: 'center' });
+      });
+      doc.setDrawColor(...inkMid);
+      doc.setLineWidth(0.01);
+      doc.line(margin, contentTop + rowH, W - margin, contentTop + rowH);
+      // Habit rows
+      for (let r = 0; r < habitCount; r++) {
+        const y = contentTop + (r + 1.5) * rowH;
+        doc.setDrawColor(...inkLight);
+        doc.setLineWidth(0.008);
+        doc.line(margin, y + rowH * 0.65, margin + labelColW - 0.1, y + rowH * 0.65);
+        dayNames.forEach((d, i) => {
+          const cx = margin + labelColW + i * circleSpacing + circleSpacing / 2;
+          doc.setDrawColor(...inkLight);
+          doc.setLineWidth(0.008);
+          doc.circle(cx, y + rowH * 0.42, circleR, 'S');
+        });
+      }
 
     } else if (choices.layout === 'lined') {
       const lineSpacing = 0.32;
@@ -636,27 +791,81 @@
       doc.setFillColor(...inkLight);
       for (let r = 0; r <= rows; r++) {
         for (let c = 0; c <= cols; c++) {
-          const x = margin + c * spacingX;
-          const y = contentTop + r * spacingY;
-          doc.circle(x, y, 0.018, 'F');
+          doc.circle(margin + c * spacingX, contentTop + r * spacingY, 0.018, 'F');
         }
+      }
+
+    } else if (choices.layout === 'cornell') {
+      const leftW      = (W - margin * 2) * 0.28;
+      const gap        = 0.12;
+      const summaryH   = Math.min(contentH * 0.22, 1.8);
+      const notesH     = contentH - summaryH - 0.15;
+      const lineSpacing = 0.3;
+      // Section labels
+      doc.setFont(fontFace, 'bold');
+      doc.setFontSize(6.5);
+      doc.setTextColor(...inkMid);
+      doc.text('KEY POINTS', margin, contentTop + 0.14);
+      doc.text('NOTES', margin + leftW + gap, contentTop + 0.14);
+      doc.text('SUMMARY', margin, contentTop + notesH + 0.14);
+      // Vertical divider
+      doc.setDrawColor(...inkMid);
+      doc.setLineWidth(0.012);
+      doc.line(margin + leftW + gap / 2, contentTop, margin + leftW + gap / 2, contentTop + notesH);
+      // Horizontal divider
+      doc.line(margin, contentTop + notesH, W - margin, contentTop + notesH);
+      // Lines — left column
+      const lineCount = Math.floor((notesH - 0.2) / lineSpacing);
+      for (let i = 1; i <= lineCount; i++) {
+        const ly = contentTop + 0.2 + i * lineSpacing;
+        doc.setDrawColor(...inkLight);
+        doc.setLineWidth(0.007);
+        doc.line(margin, ly, margin + leftW, ly);
+      }
+      // Lines — right column
+      for (let i = 1; i <= lineCount; i++) {
+        const ly = contentTop + 0.2 + i * lineSpacing;
+        doc.setDrawColor(...inkLight);
+        doc.setLineWidth(0.007);
+        doc.line(margin + leftW + gap, ly, W - margin, ly);
+      }
+      // Lines — summary
+      const summaryLines = Math.floor((summaryH - 0.2) / lineSpacing);
+      for (let i = 1; i <= summaryLines; i++) {
+        const ly = contentTop + notesH + 0.2 + i * lineSpacing;
+        doc.setDrawColor(...inkLight);
+        doc.setLineWidth(0.007);
+        doc.line(margin, ly, W - margin, ly);
+      }
+
+    } else if (choices.layout === 'todo') {
+      const rowCount = Math.floor(contentH / 0.38);
+      const rowH     = contentH / rowCount;
+      const checkR   = 0.095;
+      for (let i = 0; i < rowCount; i++) {
+        const y = contentTop + i * rowH + rowH * 0.6;
+        doc.setDrawColor(...inkLight);
+        doc.setLineWidth(0.009);
+        doc.circle(margin + checkR, y - checkR * 0.3, checkR, 'S');
+        doc.setLineWidth(0.008);
+        doc.line(margin + checkR * 2 + 0.1, y, W - margin, y);
       }
     }
 
     // Footer
     doc.setFont(fontFace, 'normal');
     doc.setFontSize(7);
-    doc.setTextColor(196, 168, 130);
-    doc.text('Template Studio', W / 2, H - 0.25, { align: 'center' });
+    doc.setTextColor(...inkMid);
+    doc.text('Template Studio', W / 2, H - 0.22, { align: 'center' });
 
     doc.save('my-template.pdf');
-    nextStep(5);
+    nextStep(6);
   }
 
   function restart() {
-    choices.layout = null; choices.header = null; choices.font = null;
+    choices.layout = null; choices.header = null; choices.font = null; choices.size = null;
     document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
-    ['next1','next2','next3'].forEach(id => document.getElementById(id).disabled = true);
+    ['next1','next2','next3','next4'].forEach(id => document.getElementById(id).disabled = true);
     document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
     document.getElementById('step1').classList.add('active');
     updateProgress(1);
